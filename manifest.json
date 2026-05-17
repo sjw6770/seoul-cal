@@ -1,0 +1,15 @@
+{
+  "name": "서울 문화 행사 2026",
+  "short_name": "서울 문화",
+  "description": "2026 서울 공연·전시·페스티벌 달력",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f0d",
+  "theme_color": "#0f0f0d",
+  "orientation": "portrait",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

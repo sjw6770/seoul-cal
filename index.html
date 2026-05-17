@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="서울 문화">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f0d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>서울 문화 행사 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f0f0d;--paper:#f7f4ee;--card:#ffffff;--muted:#8a8780;--dim:#d0cdc6;--line:rgba(15,15,13,.08);
+  --fest-bg:#d4edf4;--fest-fg:#0b4f62;--fest-ac:#3aaecf;
+  --perf-bg:#e8e2f6;--perf-fg:#3b1f7a;--perf-ac:#8b5cf6;
+  --play-bg:#fce8ef;--play-fg:#7a1f40;--play-ac:#e94f7a;
+  --show-bg:#fef3d4;--show-fg:#6b4400;--show-ac:#e8a020;
+  --misc-bg:#e8ede6;--misc-fg:#2d3d28;--misc-ac:#5a8050;
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);overscroll-behavior:none;-webkit-text-size-adjust:100%;}
+
+/* ── INSTALL GUIDE (shown until added to home screen) ── */
+#installGuide{
+  position:fixed;inset:0;z-index:999;background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 28px calc(var(--sab)+32px);
+}
+#installGuide.hidden{display:none;}
+.ig-icon{
+  width:88px;height:88px;border-radius:20px;
+  background:linear-gradient(135deg,#3aaecf,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:24px;font-size:40px;box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.ig-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:#f7f4ee;text-align:center;margin-bottom:8px;}
+.ig-sub{font-size:13px;color:rgba(247,244,238,.5);text-align:center;margin-bottom:40px;line-height:1.6;}
+.ig-steps{width:100%;max-width:320px;display:flex;flex-direction:column;gap:14px;margin-bottom:36px;}
+.ig-step{display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,.07);border-radius:12px;padding:14px;}
+.ig-num{
+  width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#f7f4ee;flex-shrink:0;margin-top:1px;
+}
+.ig-txt{font-size:13px;color:rgba(247,244,238,.8);line-height:1.6;}
+.ig-txt b{color:#f7f4ee;}
+.ig-share{display:inline-block;width:18px;height:18px;vertical-align:middle;margin:0 2px;opacity:.9;}
+.ig-skip{
+  font-size:12px;color:rgba(247,244,238,.3);
+  background:none;border:none;cursor:pointer;padding:8px;
+  font-family:'Noto Sans KR',sans-serif;
+}
+
+/* ── MAIN APP ── */
+#app{height:100%;display:flex;flex-direction:column;}
+
+.topbar{
+  background:var(--ink);
+  padding:calc(var(--sat) + 14px) 18px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-shrink:0;
+}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--paper);line-height:1;}
+.topbar-sub{font-size:10px;color:rgba(247,244,238,.4);margin-top:2px;letter-spacing:.5px;}
+.view-toggle{display:flex;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;flex-shrink:0;}
+.vt-btn{padding:7px 14px;font-size:12px;font-weight:500;border:none;background:transparent;color:rgba(247,244,238,.5);cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.vt-btn.active{background:rgba(255,255,255,.2);color:var(--paper);}
+
+.month-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px;background:var(--paper);
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--dim);background:transparent;font-size:20px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;}
+.nav-btn:active{background:var(--ink);color:var(--paper);}
+.month-lbl{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;}
+.month-count{font-size:11px;color:var(--muted);}
+
+.legend-row{
+  display:flex;gap:7px;overflow-x:auto;padding:9px 18px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.legend-row::-webkit-scrollbar{display:none;}
+.leg-pill{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:opacity .2s;border:1px solid transparent;}
+.leg-pill.faded{opacity:.3;}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+/* Calendar */
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 12px 4px;text-align:center;}
+.dow{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--muted);}
+.dow.sun{color:var(--play-ac);}
+.dow.sat{color:var(--fest-ac);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 12px 32px;}
+.day{min-height:72px;border-radius:7px;background:var(--card);border:1px solid var(--line);padding:5px 3px 4px;cursor:pointer;}
+.day:active{opacity:.75;}
+.day.other{background:transparent;border-color:transparent;cursor:default;}
+.day.today{border-color:var(--ink);}
+.dnum{font-size:11px;font-weight:700;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 3px;color:var(--ink);}
+.dnum.sun{color:var(--play-ac);}
+.dnum.sat{color:var(--fest-ac);}
+.day.today .dnum{background:var(--ink);color:var(--paper)!important;}
+.day.other .dnum{opacity:.2;}
+.chip{display:block;font-size:9px;font-weight:500;padding:2px 4px;border-radius:2px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;border-left:2px solid transparent;}
+.chip.fest{background:var(--fest-bg);color:var(--fest-fg);border-left-color:var(--fest-ac);}
+.chip.perf{background:var(--perf-bg);color:var(--perf-fg);border-left-color:var(--perf-ac);}
+.chip.play{background:var(--play-bg);color:var(--play-fg);border-left-color:var(--play-ac);}
+.chip.show{background:var(--show-bg);color:var(--show-fg);border-left-color:var(--show-ac);}
+.chip.misc{background:var(--misc-bg);color:var(--misc-fg);border-left-color:var(--misc-ac);}
+.more{font-size:9px;color:var(--muted);padding:0 3px;}
+
+/* List */
+.list-wrap{padding:0 14px 80px;display:flex;flex-direction:column;gap:6px;}
+.list-hdr{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);padding:16px 2px 6px;text-transform:uppercase;}
+.list-card{background:var(--card);border-radius:12px;border:1px solid var(--line);overflow:hidden;cursor:pointer;display:flex;}
+.list-card:active{opacity:.8;}
+.l-bar{width:4px;flex-shrink:0;}
+.l-body{flex:1;padding:12px 12px;min-width:0;}
+.l-cat{font-size:10px;font-weight:700;letter-spacing:.8px;padding:2px 7px;border-radius:10px;display:inline-block;margin-bottom:6px;}
+.l-title{font-size:14px;font-weight:500;line-height:1.35;margin-bottom:4px;}
+.l-meta{font-size:11px;color:var(--muted);line-height:1.6;}
+
+/* Bottom sheet */
+.sheet-bg{position:fixed;inset:0;z-index:200;background:rgba(15,15,13,0);pointer-events:none;transition:background .25s;}
+.sheet-bg.open{background:rgba(15,15,13,.5);pointer-events:all;}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:201;background:var(--paper);border-radius:18px 18px 0 0;padding-bottom:calc(var(--sab)+20px);transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.sheet-bg.open .sheet{transform:translateY(0);}
+.sh-handle{width:36px;height:4px;background:var(--dim);border-radius:2px;margin:12px auto 0;}
+.sh-bar{height:4px;border-radius:2px;margin:14px 18px 0;}
+.sh-inner{padding:14px 20px 24px;}
+.sh-cat{font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:10px;display:inline-block;margin-bottom:10px;}
+.sh-title{font-size:20px;font-weight:700;line-height:1.3;margin-bottom:14px;}
+.sh-row{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--muted);margin-bottom:10px;}
+.sh-row strong{color:var(--ink);font-weight:500;flex-shrink:0;width:22px;text-align:center;}
+.sh-note{font-size:13px;line-height:1.9;color:var(--ink);white-space:pre-wrap;background:var(--card);border-radius:10px;padding:14px 16px;border:1px solid var(--line);margin-top:14px;}
+.sh-close{display:block;width:100%;margin-top:20px;padding:15px;border-radius:12px;background:var(--ink);color:var(--paper);border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+
+.day-sheet-list{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.day-sheet-card{background:var(--card);border-radius:10px;border:1px solid var(--line);display:flex;overflow:hidden;cursor:pointer;}
+.day-sheet-card:active{opacity:.8;}
+.day-sheet-card .l-body{padding:10px 12px;}
+</style>
+</head>
+<body>
+
+<!-- ── INSTALL GUIDE ── -->
+<div id="installGuide">
+  <div class="ig-icon">🎭</div>
+  <div class="ig-title">서울 문화 행사 2026</div>
+  <div class="ig-sub">홈 화면에 추가하면 앱처럼 사용할 수 있어요</div>
+  <div class="ig-steps">
+    <div class="ig-step">
+      <div class="ig-num">1</div>
+      <div class="ig-txt">Safari 하단의 <b>공유 버튼
+        <svg class="ig-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-4"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </b>을 탭하세요</div>
+    </div>
+    <div class="ig-step">
+      <div class="ig-num">2</div>
+      <div class="ig-txt">스크롤해서 <b>"홈 화면에 추가"</b>를 탭하세요</div>
+    </div>
+    <div class="ig-step">
+      <div class="ig-num">3</div>
+      <div class="ig-txt">우측 상단 <b>"추가"</b>를 탭하면 완료!</div>
+    </div>
+  </div>
+  <button class="ig-skip" onclick="skipInstall()">그냥 브라우저에서 볼게요</button>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">서울 문화 행사</div>
+      <div class="topbar-sub">Seoul Cultural Calendar 2026</div>
+    </div>
+    <div class="view-toggle">
+      <button class="vt-btn active" id="btnCal" onclick="setView('cal')">달력</button>
+      <button class="vt-btn" id="btnList" onclick="setView('list')">목록</button>
+    </div>
+  </div>
+
+  <div class="month-nav">
+    <button class="nav-btn" onclick="prevM()">&#8249;</button>
+    <div>
+      <div class="month-lbl" id="mLbl"></div>
+      <div class="month-count" id="mCnt"></div>
+    </div>
+    <button class="nav-btn" onclick="nextM()">&#8250;</button>
+  </div>
+
+  <div class="legend-row" id="legRow"></div>
+
+  <div class="scroll-area" id="scrollArea">
+    <!-- Calendar -->
+    <div id="calView">
+      <div class="dow-row">
+        <div class="dow sun">일</div><div class="dow">월</div><div class="dow">화</div>
+        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div>
+        <div class="dow sat">토</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <!-- List -->
+    <div id="listView" style="display:none">
+      <div class="list-wrap" id="listWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-bar" id="shBar"></div>
+    <div class="sh-inner">
+      <div class="sh-cat" id="shCat"></div>
+      <div class="sh-title" id="shTitle"></div>
+      <div id="shRows"></div>
+      <div class="sh-note" id="shNote" style="display:none"></div>
+      <button class="sh-close" onclick="closeSheet()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Standalone 감지: 이미 홈 화면 앱이면 가이드 숨김
+if(window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches){
+  document.getElementById('installGuide').classList.add('hidden');
+}
+function skipInstall(){document.getElementById('installGuide').classList.add('hidden');}
+
+const MO=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const CAT={
+  fest:{label:'페스티벌',ac:'--fest-ac',bg:'--fest-bg',fg:'--fest-fg'},
+  perf:{label:'공연',    ac:'--perf-ac',bg:'--perf-bg',fg:'--perf-fg'},
+  play:{label:'연극·뮤지컬',ac:'--play-ac',bg:'--play-bg',fg:'--play-fg'},
+  show:{label:'전시',    ac:'--show-ac',bg:'--show-bg',fg:'--show-fg'},
+  misc:{label:'기타',    ac:'--misc-ac',bg:'--misc-bg',fg:'--misc-fg'},
+};
+let hidden=new Set(),curY=2026,curM=4,view='cal';
+const now=new Date();
+const cv=v=>`var(${v})`;
+const p2=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>`${y}-${p2(m+1)}-${p2(d)}`;
+function fD(s){const[,m,d]=s.split('-');return`${+m}월 ${+d}일`;}
+function fR(s,e){return s===e?fD(s):fD(s)+' – '+fD(e);}
+
+const E=[
+  {c:'fest',t:'그린캠프 페스티벌 2026',        s:'2026-04-17',e:'2026-04-19',v:'경기 이천 지산 포레스트 리조트',   n:'숲속 캠핑+음악. 자우림, 한로로 등.\n1일권 109,000원'},
+  {c:'fest',t:'서울히어로 락페스티벌',          s:'2026-04-25',e:'2026-04-26',v:'서울 문화비축기지',              n:'체리필터, 크라잉넛, QWER, 국카스텐, 노브레인, 쏜애플 등.\n2일권 129,000원'},
+  {c:'fest',t:'힙합플레이야 페스티벌',          s:'2026-05-02',e:'2026-05-02',v:'킨텍스 제2전시장 9·10홀',        n:'GA 149,000원 / PGA 239,000원\n예매: KREAM, NOL, YES24'},
+  {c:'fest',t:'서울재즈페스티벌 2026',          s:'2026-05-22',e:'2026-05-24',v:'올림픽공원 (88잔디마당·KSPO DOME)',n:'Jon Batiste, Herbie Hancock, Of Monsters and Men, 자넬 모네, 혁오, 실리카겔, wave to earth 등 60팀\n3일권 470,000원 / 1일권 189,000원\n예매: 멜론티켓'},
+  {c:'fest',t:'서울세계도시문화축제',            s:'2026-05-24',e:'2026-05-25',v:'DDP 어울림광장 (동대문구)',       n:'70개국 대사관 참여. 해외 공연단·각국 음식 체험'},
+  {c:'fest',t:'뷰티풀민트라이프 2026',          s:'2026-05-30',e:'2026-05-31',v:'서울 문화비축기지',              n:'자우림, 10CM, 쏜애플, 이디오테입, 로맨틱펀치, 리도어 등\n1일권 110,000원 / 양일권 149,000원'},
+  {c:'fest',t:'Weverse Con Festival 2026',      s:'2026-06-06',e:'2026-06-07',v:'올림픽공원 88잔디마당',          n:'GREEN PASS 154,000원'},
+  {c:'fest',t:'랩비트 (RAPBEAT) 2026',          s:'2026-06-20',e:'2026-06-21',v:'서울 문화비축기지',              n:'10주년. 지코, 박재범 등.\n1일권 99,000원. 예매: 멜론티켓, NOL티켓'},
+  {c:'fest',t:'S2O 코리아 송크란 뮤직 페스티벌',s:'2026-07-11',e:'2026-07-12',v:'서울랜드',                      n:'워터 EDM 페스티벌'},
+  {c:'fest',t:'워터밤 서울 2026',               s:'2026-07-24',e:'2026-07-26',v:'KINTEX 야외 글로벌 스테이지',    n:'19세 이상. 박재범, 비비 등 출연.\n정가 165,000원'},
+  {c:'fest',t:'인천 펜타포트 락 페스티벌',      s:'2026-07-31',e:'2026-08-02',v:'인천 송도달빛축제공원',          n:'21회. Massive Attack, Pixies, 혁오, 이날치, 술탄오브더디스코 등.\n2일권 129,000원'},
+  {c:'fest',t:'사운드플래닛 페스티벌 2026',     s:'2026-09-05',e:'2026-09-06',v:'파라다이스시티 (인천 영종도)',    n:'롤링홀 30주년 기념'},
+  {c:'fest',t:'EDC 코리아 2026',                s:'2026-10-03',e:'2026-10-04',v:'인천 인스파이어 리조트',         n:'Martin Garrix, Illenium, Steve Aoki 등'},
+  {c:'fest',t:'자라섬 국제재즈페스티벌 2026',   s:'2026-10-09',e:'2026-10-11',v:'경기 가평 자라섬',               n:'제23회'},
+  {c:'perf',t:'제이슨 므라즈 아시아 투어 서울', s:'2026-05-14',e:'2026-05-14',v:'서울',                          n:'인터파크 예매'},
+  {c:'perf',t:'2am 콘서트 [오늘, 2am]',         s:'2026-05-15',e:'2026-05-15',v:'서울',                          n:'인터파크 예매'},
+  {c:'perf',t:'장기하×카더가든 MINTPAPER 20th', s:'2026-05-15',e:'2026-05-15',v:'서울',                          n:'MINTPAPER 20주년 스페셜 라이브'},
+  {c:'perf',t:'네이버후드 내한',                 s:'2026-07-20',e:'2026-07-20',v:'YES24 LIVE HALL (광진구)',       n:'The Neighbourhood\n스탠딩·지정석 139,000원'},
+  {c:'play',t:'뮤지컬 킹키부츠',                s:'2026-05-01',e:'2026-07-31',v:'서울',                           n:'인터파크 단독판매'},
+  {c:'play',t:'뮤지컬 스윙데이즈_암호명 A',     s:'2026-05-01',e:'2026-07-31',v:'충무아트센터 대극장',            n:''},
+  {c:'play',t:'뮤지컬 베토벤',                   s:'2026-06-01',e:'2026-08-31',v:'LG아트센터',                    n:'EMK뮤지컬컴퍼니 제작'},
+  {c:'play',t:'뮤지컬 블랙메리포핀스',           s:'2026-06-01',e:'2026-08-31',v:'서울',                           n:'쇼노트 프로덕션'},
+  {c:'play',t:'뮤지컬 헬스키친',                 s:'2026-07-01',e:'2026-08-31',v:'GS아트센터',                    n:'알리샤 키스 삶과 음악 원작'},
+  {c:'play',t:'뮤지컬 드라큘라',                 s:'2026-07-10',e:'2026-10-18',v:'LG아트센터 서울 LG SIGNATURE 홀',n:''},
+  {c:'play',t:'연극 죽은 시인의 사회',           s:'2026-07-15',e:'2026-09-13',v:'NOL씨어터 대학로',               n:'라이선스 초연'},
+  {c:'play',t:'뮤지컬 프로즌',                   s:'2026-08-01',e:'2026-10-31',v:'샤롯데씨어터',                   n:'겨울왕국 뮤지컬화'},
+  {c:'play',t:'뮤지컬 두 도시 이야기',           s:'2026-10-01',e:'2026-12-31',v:'서울',                           n:'찰스 디킨스 원작'},
+  {c:'play',t:'연극 인트라무로스',               s:'2026-11-10',e:'2027-02-14',v:'충무아트센터 중극장 블랙',       n:'구치소 연극 수업 소재'},
+  {c:'play',t:'연극 두 번째 아이',               s:'2026-12-08',e:'2027-03-28',v:'LG아트센터 U+스테이지',          n:'1인극. 해리포터 오디션 탈락자 이야기'},
+  {c:'misc',t:'예술의전당 어린이 가족 페스티벌',s:'2026-07-30',e:'2026-08-16',v:'예술의전당',                     n:''},
+  {c:'show',t:'김윤신 회고전',                   s:'2026-03-17',e:'2026-06-28',v:'호암미술관 (경기 용인)',          n:'1세대 여성 조각가. 60년 화업 100여 점'},
+  {c:'show',t:'데미안 허스트 전',                s:'2026-03-20',e:'2026-06-28',v:'국립현대미술관 서울',             n:'자연사 연작·신의 사랑을 위하여(다이아몬드 해골)'},
+  {c:'show',t:'제13회 서울사진축제 컴백홈',      s:'2026-04-01',e:'2026-06-30',v:'서울시립 사진미술관 (도봉구)',    n:''},
+  {c:'show',t:'글쓰는 예술',                     s:'2026-04-01',e:'2026-06-30',v:'서울시립미술관 북서울',           n:'글쓰기가 예술과 만나는 전시'},
+  {c:'show',t:'이것은 개념미술이 (아니)다',      s:'2026-05-01',e:'2026-08-31',v:'국립현대미술관 서울',             n:'1990년대 전후 한국 현대미술 개념적 경향'},
+  {c:'show',t:'읽기의 기술: 종이에서 픽셀로',    s:'2026-05-01',e:'2026-08-31',v:'국립현대미술관 서울',             n:'그래픽 디자인 변천사'},
+  {c:'show',t:'유영국: 산은 내 안에 있다',       s:'2026-05-14',e:'2026-10-18',v:'서울시립미술관 서소문본관',       n:'한국 추상미술 선구자 탄생 110주년 역대 최대 회고전'},
+  {c:'show',t:'파리의 이방인 (한불 수교 140주년)',s:'2026-06-01',e:'2026-09-30',v:'국립현대미술관 덕수궁관',        n:'한국전쟁 후 파리에서 활동한 한국 작가들'},
+  {c:'show',t:'조숙진 개인전',                   s:'2026-07-01',e:'2026-09-30',v:'서울시립미술관 남서울',           n:'연례 조각가 개인전'},
+  {c:'show',t:'오윤 컬렉션',                     s:'2026-08-01',e:'2026-10-31',v:'서울시립미술관 미술아카이브',     n:''},
+  {c:'show',t:'서도호 회고전',                   s:'2026-09-01',e:'2027-02-28',v:'아모레퍼시픽미술관 (용산구)',     n:'이주·거주·공동체 주제. 드로잉 국내 최초 공개'},
+  {c:'show',t:'조지아 오키프와 미국 모던아트',   s:'2026-09-01',e:'2026-12-31',v:'국립현대미술관',                  n:'국제 교류 전시'},
+  {c:'show',t:'린 허쉬만 리슨 전',               s:'2026-10-01',e:'2026-12-31',v:'서울시립미술관 서소문본관',       n:'아시아 최초 미술관 개인전. 뉴미디어아트'},
+  {c:'show',t:'이성자 전시',                     s:'2026-12-01',e:'2027-01-31',v:'국제갤러리 K1·K2 (종로구)',       n:'동양 철학 음양오행 기반 60년 화업'},
+];
+
+function vis(ev){return !hidden.has(ev.c);}
+function onDay(ds){return E.filter(ev=>vis(ev)&&ds>=ev.s&&ds<=ev.e);}
+function inMonth(y,m){
+  const ms=`${y}-${p2(m+1)}-01`,me=`${y}-${p2(m+1)}-${p2(new Date(y,m+1,0).getDate())}`;
+  return E.filter(ev=>vis(ev)&&ev.s<=me&&ev.e>=ms);
+}
+
+function buildLeg(){
+  const row=document.getElementById('legRow');row.innerHTML='';
+  Object.entries(CAT).forEach(([k,c])=>{
+    const p=document.createElement('div');
+    p.className='leg-pill'+(hidden.has(k)?' faded':'');
+    p.style.cssText=`background:${cv(c.bg)};color:${cv(c.fg)};border-color:${cv(c.ac)}33`;
+    p.innerHTML=`<div class="leg-dot" style="background:${cv(c.ac)}"></div>${c.label}`;
+    p.onclick=()=>{hidden.has(k)?hidden.delete(k):hidden.add(k);render();};
+    row.appendChild(p);
+  });
+}
+
+function buildCal(){
+  const y=curY,m=curM,g=document.getElementById('calGrid');g.innerHTML='';
+  const fw=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),pd=new Date(y,m,0).getDate();
+  const cells=[];
+  for(let i=0;i<fw;i++)cells.push({d:pd-fw+1+i,cur:false});
+  for(let d=1;d<=dim;d++)cells.push({d,cur:true});
+  const rem=(7-cells.length%7)%7;
+  for(let d=1;d<=rem;d++)cells.push({d,cur:false});
+  const ts=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+  cells.forEach((cell,idx)=>{
+    const dow=(fw+idx)%7,ds=cell.cur?ymd(y,m,cell.d):'',evs=ds?onDay(ds):[];
+    const isT=cell.cur&&ds===ts;
+    const div=document.createElement('div');
+    div.className='day'+(cell.cur?'':" other")+(isT?' today':'');
+    const dn=document.createElement('div');
+    dn.className='dnum'+(dow===0?' sun':dow===6?' sat':'');
+    dn.textContent=cell.d;div.appendChild(dn);
+    evs.slice(0,2).forEach(ev=>{
+      const ch=document.createElement('span');
+      ch.className='chip '+ev.c;ch.textContent=ev.t;div.appendChild(ch);
+    });
+    if(evs.length>2){const mo=document.createElement('div');mo.className='more';mo.textContent=`+${evs.length-2}`;div.appendChild(mo);}
+    if(cell.cur&&evs.length>0)div.onclick=()=>evs.length===1?openSheet(evs[0]):openDaySheet(ds,evs);
+    g.appendChild(div);
+  });
+}
+
+function buildList(){
+  const lw=document.getElementById('listWrap');lw.innerHTML='';
+  const evs=inMonth(curY,curM).sort((a,b)=>a.s.localeCompare(b.s));
+  if(!evs.length){lw.innerHTML='<div style="text-align:center;padding:60px 20px;color:var(--muted);font-size:14px;">이달 행사가 없어요</div>';return;}
+  let lastD='';
+  evs.forEach(ev=>{
+    if(ev.s!==lastD){const h=document.createElement('div');h.className='list-hdr';h.textContent=fD(ev.s);lw.appendChild(h);lastD=ev.s;}
+    const cc=CAT[ev.c];
+    const card=document.createElement('div');card.className='list-card';
+    card.innerHTML=`<div class="l-bar" style="background:${cv(cc.ac)}"></div>
+      <div class="l-body">
+        <div class="l-cat" style="background:${cv(cc.bg)};color:${cv(cc.fg)}">${cc.label}</div>
+        <div class="l-title">${ev.t}</div>
+        <div class="l-meta">📍 ${ev.v||'서울'}<br>📅 ${fR(ev.s,ev.e)}</div>
+      </div>`;
+    card.onclick=()=>openSheet(ev);lw.appendChild(card);
+  });
+}
+
+function render(){
+  document.getElementById('mLbl').textContent=`${curY}  ${MO[curM]}`;
+  document.getElementById('mCnt').textContent=inMonth(curY,curM).length+'개 행사';
+  buildLeg();
+  if(view==='cal')buildCal();else buildList();
+}
+
+function setView(v){
+  view=v;
+  document.getElementById('calView').style.display=v==='cal'?'':'none';
+  document.getElementById('listView').style.display=v==='list'?'':'none';
+  document.getElementById('btnCal').classList.toggle('active',v==='cal');
+  document.getElementById('btnList').classList.toggle('active',v==='list');
+  document.getElementById('scrollArea').scrollTop=0;
+  render();
+}
+
+function prevM(){if(curM===0){curY--;curM=11;}else curM--;render();document.getElementById('scrollArea').scrollTop=0;}
+function nextM(){if(curM===11){curY++;curM=0;}else curM++;render();document.getElementById('scrollArea').scrollTop=0;}
+
+function openSheet(ev){
+  const cc=CAT[ev.c];
+  document.getElementById('shBar').style.background=cv(cc.ac);
+  const sc=document.getElementById('shCat');sc.textContent=cc.label;sc.style.cssText=`background:${cv(cc.bg)};color:${cv(cc.fg)}`;
+  document.getElementById('shTitle').textContent=ev.t;
+  document.getElementById('shRows').innerHTML=`
+    <div class="sh-row"><strong>📅</strong><span>${fR(ev.s,ev.e)}</span></div>
+    ${ev.v?`<div class="sh-row"><strong>📍</strong><span>${ev.v}</span></div>`:''}`;
+  const sn=document.getElementById('shNote');
+  if(ev.n){sn.textContent=ev.n;sn.style.display='block';}else sn.style.display='none';
+  document.getElementById('sheetBg').classList.add('open');
+}
+
+function openDaySheet(ds,evs){
+  document.getElementById('shBar').style.background='var(--ink)';
+  const sc=document.getElementById('shCat');sc.textContent=fD(ds);sc.style.cssText='background:#e8e8e4;color:var(--ink)';
+  document.getElementById('shTitle').textContent=`${evs.length}개 행사`;
+  const rows=document.getElementById('shRows');rows.innerHTML='';
+  const dl=document.createElement('div');dl.className='day-sheet-list';
+  evs.forEach(ev=>{
+    const cc=CAT[ev.c];
+    const card=document.createElement('div');card.className='day-sheet-card';
+    card.innerHTML=`<div class="l-bar" style="background:${cv(cc.ac)}"></div>
+      <div class="l-body">
+        <div class="l-cat" style="background:${cv(cc.bg)};color:${cv(cc.fg)};font-size:9px;padding:2px 6px;border-radius:8px;display:inline-block;margin-bottom:4px">${cc.label}</div>
+        <div style="font-size:13px;font-weight:500">${ev.t}</div>
+      </div>`;
+    card.onclick=()=>{closeSheet();setTimeout(()=>openSheet(ev),200);};
+    dl.appendChild(card);
+  });
+  rows.appendChild(dl);
+  document.getElementById('shNote').style.display='none';
+  document.getElementById('sheetBg').classList.add('open');
+}
+
+function closeSheet(){document.getElementById('sheetBg').classList.remove('open');}
+
+let sy=0;
+const sh=document.getElementById('sheet');
+sh.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;},{passive:true});
+sh.addEventListener('touchmove',e=>{if(e.touches[0].clientY-sy>70)closeSheet();},{passive:true});
+
+render();
+</script>
+</body>
+</html>
